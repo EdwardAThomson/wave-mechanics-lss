@@ -1,0 +1,6 @@
+(i) ground state, T=0.01: max change in |psi| = 4.7e-05; phase vs exp(-i mu T) error = 1.0e-01 rad out of mu*T = 96.0 rad (dt = 1e-5)
+(ii) dt=4e-05: max |dE/E0| = 5.08e-04, max |dM/M0| = 2.2e-14
+(ii) dt=2e-05: max |dE/E0| = 1.29e-04, max |dM/M0| = 4.8e-14
+(ii) dt=1e-05: max |dE/E0| = 3.25e-05, max |dM/M0| = 1.2e-13
+(ii) dt=5e-06: max |dE/E0| = 8.12e-06, max |dM/M0| = 2.1e-13
+    fitted order of energy error in dt: 1.99 (Strang: 2)
