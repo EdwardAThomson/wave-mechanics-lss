@@ -1,8 +1,27 @@
-# p-adic Schrödinger–Poisson: notes (stage 1, steps 1 to 4)
+# p-adic Schrödinger–Poisson: notes (steps 1 to 6)
 
 Stage 1 covers the 1D core: the operator, Poisson, ground states and real-time
-evolution. The (a, b) stability scan (step 5) and the p comparison (step 6) are
-not done yet. Literature: see `LITERATURE.md`.
+evolution (steps 1 to 4). Stage 2 covers the (a, b) stability map, the critical
+line, a real-time collapse run, and the comparison across p (steps 5 and 6).
+Literature: see `LITERATURE.md`.
+
+## Stage 2 headline results
+
+1. **The hypothesis a > 1 - b holds.** In the main map (p = 2, G = 10, M = 1,
+   841 cells), every cell off the line is classified as the hypothesis predicts,
+   except one search failure (below). The boundary does not move with G (1, 10,
+   100), with the operator convention (DFT or Dirichlet), or with p (2, 3, 5).
+   On the collapse side E_n diverges with exponent exactly 1 - b, as predicted.
+2. **The critical line a + b = 1 has a sharp threshold coupling G_c(p, a)**
+   (at M = 1), as for boson stars. G_c lies 5 to 21 % below the uniform-ball bound
+   2 (1 - p^-a) / (1 - p^(-1-a)), so the optimal collapsing profile is not a
+   uniform ball. G_c rises with p and with a.
+3. **Collapse in real time is partial.** On the collapse side, evolution from a
+   noisy uniform ball conserves energy and does not drop any finite mass to the
+   grid scale. Instead it grows a power-law density cusp, rho ~ r^-0.5, reaching
+   down to the grid. The cusp profile at a fixed radius is the same for n = 20, 28
+   and 36, so it is a continuum feature, not a grid artefact. About 1 % of the mass
+   ends up inside radius 2^-12. The stable side shows only a breathing flat core.
 
 ## Model
 
@@ -24,6 +43,15 @@ Note there is no 1/2 on the kinetic term, so the energy has none either.
     python3 exp3b_core_scan.py      # step 3b, ~70 s
     python3 exp4_realtime.py        # step 4, ~10 s
     python3 dimension_check.py      # d-dimensional equivalence
+    python3 exp5_stability_map.py 2 10 dft     # step 5 main map, ~6 min on 4 cores
+    python3 exp5_stability_map.py 2 1 dft      # variants (coarse grid), ~1 min each:
+    python3 exp5_stability_map.py 2 100 dft    #   G = 1, 100
+    python3 exp5_stability_map.py 2 10 dirichlet   # other convention
+    python3 exp5_stability_map.py 3 10 dft     # step 6: p = 3
+    python3 exp5_stability_map.py 5 10 dft     # step 6: p = 5
+    python3 exp5_plot.py                       # figures for the maps
+    python3 exp5b_critical_line.py  # threshold coupling on a + b = 1, ~5 min
+    python3 exp6_collapse_run.py    # real-time collapse run, ~1 min
 
 Outputs (text and figures) go to `output/`.
 
@@ -110,13 +138,95 @@ Outputs (text and figures) go to `output/`.
   central density oscillates as an almost pure sinusoid with no visible damping
   over about 28 periods, consistent with the few-frequency spectrum of D^a.
 
+## Stage 2: method
+
+**Wavelet radial solver** (`WaveletRadialSP`). Radial functions about a point are
+expanded in the radial wavelet basis e_j (differences of normalised ball
+indicators between consecutive scales). Both D^a and the Poisson inverse are
+exactly diagonal there, and coefficients hold scale differences directly. This
+removes the cancellation that limited the shell-value solver to n <= 18. It
+matches the shell-value SCF solver to 13 digits (-4037.6505996092 at G = 1000,
+which itself matches the full grid within the imaginary-time bias) and runs at
+n = 200.
+
+Ground states come from a normalised gradient flow with the kinetic part implicit
+and the potential explicit. Its fixed points satisfy the Euler–Lagrange equation
+exactly, with no step-size bias. Because there are many local minima, each
+energy is the lowest over starts from uniform cores at roughly 20 levels,
+each with 1e-3 noise in every coefficient.
+
+**Classification** (`exp5_stability_map.py`). E_n is computed at three levels with
+p^-n near 2^-100, 2^-150 and 2^-200. Scales this small are physically
+meaningless, but they are needed. Near the line, the soliton size
+L* ~ (GM)^(-1/(a+b-1)) really is that small, and at n <= 60 the cells just above
+the line looked like collapse (checked: they converge only past n ~ 100).
+- *Stable*: E_n3 = E_n2 to 1e-6.
+- *Collapse*: the local exponent log_p(E_n3/E_n2)/(n3 - n2) is within 0.02 of 1 - b.
+- *Undecided*: anything else.
+The hypothesis is drawn on the figure but plays no part in the classification.
+
+## Stage 2: results in detail
+
+- **Main map** (`exp5_stability_map.png`, p = 2, G = 10). Off the line: 750 cells
+  stable as predicted, 81 collapse as predicted, and 1 undecided, (a, b) =
+  (0.5, 0.6). That cell is a search failure, not physics: its E_200 came out above
+  E_150, which is impossible because the subspaces are nested. With starts at
+  every second level, E_200 = E_150 = -49441.40197, so it is stable. The 9 cells
+  exactly on the line all collapse at G = 10, which is above G_c there.
+- **Variants** (`exp5_variants.png`, coarse grid). The collapse region is the same
+  25 cells in every variant: G = 1, G = 100, Dirichlet convention, p = 3 and
+  p = 5. Three cells came out undecided:
+  - p = 5 at (0.5, 0.55) and (0.3, 0.75): search failures, with E_n not monotone
+    in n.
+  - p = 2, G = 100 at (0.1, 0.95): a + b - 1 = 0.05, so the soliton is still
+    unresolved at 2^-200 (local exponent 0.011, against 0.05 for collapse).
+- **Weak coupling, where the convention matters.** At G = 1 (DFT convention) most
+  of the stable region has the uniform state as its ground state (no bound state).
+  At larger p more of the map is uniform at G = 10. With the Dirichlet convention
+  at G = 10 no cell is uniform, because the uniform state costs lambda0 there. So
+  whether a localised ground state exists depends on the convention and on G. The
+  collapse boundary depends on neither.
+- **Critical line** (`exp5b_critical_line.txt`). G_c found by bisection, with
+  collapse tested by E_n2 / E_n1 ~ p^((n2-n1) a):
+
+  | p | a = 0.2 | a = 0.4 | a = 0.6 | a = 0.8 |
+  |---|---------|---------|---------|---------|
+  | 2 | 0.4232 | 0.6767 | 0.8383 | 0.9456 |
+  | 3 | 0.5022 | 0.8013 | 0.9904 | 1.1148 |
+  | 5 | 0.6090 | 0.9650 | 1.1848 | 1.3251 |
+
+  The ratio to the uniform-ball bound is 0.79 to 0.95. Repeating at half the n,
+  1.001 G_c collapses and 0.999 G_c does not, for a = 0.4, 0.6 and 0.8. At
+  a = 0.2 the half-n test cannot detect collapse even at 1.001 G_c: the growth
+  over 20 levels is too small near threshold. So G_c at a = 0.2 is less certain.
+- **Collapse run** (`exp6_collapse_run.png`). Radial real-time Strang in the
+  wavelet basis, checked against the full grid to 3e-13. Start: a uniform 2^-4
+  ball with 1e-6 noise. On the collapse side (a = b = 0.3, G = 10):
+  - Energy is conserved to 1e-8 (6e-7 at n = 36).
+  - The core first sloshes, then from t ~ 2 builds a cusp. The late-time density
+    slope is -0.41, -0.48 and -0.52 for n = 20, 28 and 36: close, but not converged
+    in n.
+  - Mass inside 2^-12 rises from 0.4 % to about 1 % and saturates. No finite mass
+    falls to the grid.
+
+  On the stable side (a = 2, b = 0.5) the core stays flat and breathes. A plausible
+  reason the bulk does not collapse: in a uniform background, perturbations at scale
+  p^-k are linearly stable when p^(k(a+b)) > 2 G rho0, so every fine scale is stable
+  for a + b > 0. Collapse needs a coherent nonlinear concentration, and p-adic
+  space has no continuous dilations, so there is no virial identity to force
+  one. This explanation is argued, not proven.
+
 ## Assumed, not yet verified
 
-- That the imaginary-time and SCF ground states are global minimisers. Both methods
-  agree, and many random starts reach the same state, but this is not a proof.
-- The interpretation of the extra SCF states as metastable (see above).
-- That the radial SCF solver's global minimum equals the full-grid one at every G.
-  It was checked only at G = 1000.
+- That the ground states found are global minimisers. Many starts reach the same
+  lowest state, but this is not a proof, and the search failures above show the
+  search can miss it.
+- That the extra stationary states (stage 1) are metastable. The wavelet flow, a
+  gradient flow, does converge to several distinct states from noisy starts, which
+  suggests local minima, but no second-variation test was run.
+- That the collapse run is representative. It was run radially only (the full grid,
+  n <= 12, showed no bulk collapse either), from one family of initial states, and
+  over finite times.
 
 ## Did anything contradict the hypotheses?
 
@@ -125,24 +235,29 @@ Outputs (text and figures) go to `output/`.
   task spec is right otherwise.
 - **"Ground states constant on shells"**: confirmed, and stronger. They are
   exactly constant on a whole ball (the core), not only on each shell.
-- Nothing else contradicted so far. The stability boundary a > 1 - b is untested
-  (step 5).
+- **"Stable ground state when a > 1 - b, collapse to the grid scale otherwise"**:
+  - The boundary is confirmed, for p = 2, 3, 5, G = 1 to 100, and both conventions.
+  - "Stable ground state" is only true at strong enough coupling. At weak
+    coupling the ground state is the uniform state (DFT convention).
+  - On the line itself the outcome depends on G versus G_c.
+  - "Collapse to the grid scale" holds for the energy minimiser. Real-time
+    evolution instead forms a cusp and moves only about 1 % of the mass inward.
 
 ## Known limits of this code
 
 - **Imaginary-time bias.** Split-step imaginary time has an O(dtau) bias in its
   fixed point. `ground_state` therefore cuts dtau by 4x until the step-independent
-  Euler–Lagrange residual is below tolerance.
-- **Radial solver precision.** The radial matrices span eigenvalues up to p^(a n),
-  so double precision limits the radial SCF solver to p^(a n) below about 1e11
-  (n <= 18 for p = 2, a = 2). At n = 20 it fails to converge; at n = 48 it gives
-  nonsense. Pushing n further for collapse studies needs a better-conditioned
-  formulation, for example working in the wavelet basis where D^a is diagonal, or
-  eliminating high modes analytically.
+  Euler–Lagrange residual is below tolerance. The wavelet flow has no such bias.
+- **Shell-value radial solvers.** `RadialSP` (SCF) is limited by precision to
+  p^(a n) below about 1e11. Use `WaveletRadialSP` beyond that.
+- **Local minima.** The ground-state search is multi-start, not global. One search
+  failure in the main map and two at p = 5 were caught by the monotonicity of E_n.
+- **Radial only at large n.** Stage 2 results beyond n ~ 12 assume radial symmetry.
+  The full-grid runs support it for ground states, but non-radial dynamics at
+  large n were not tested.
 
-## Next (step 5 onwards)
+## Next
 
-- Classify each (a, b) by how E_n scales with n: converges (stable) versus
-  E_n ~ -p^(n(1-b)) (collapse). Do not use the profile at a single n.
-- On the critical line a = 1 - b, look for a threshold mass, as for boson stars.
-- Check the stability of the extra SCF states with a second-variation test.
+- Second-variation test of the extra stationary states (metastable or saddle).
+- Converge the cusp slope in n and time; check whether it relates to a and b.
+- The excursion-set / hierarchical-clustering angle (agreed as the follow-on).

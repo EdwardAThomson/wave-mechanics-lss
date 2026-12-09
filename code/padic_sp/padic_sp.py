@@ -377,3 +377,145 @@ def _radial_scf(self, M, f0=None, mix=0.3, tol=1e-12, maxit=5000):
 
 
 RadialSP.scf = _radial_scf
+
+
+# ---------------------------------------------------------------------------
+# Radial solver in the radial wavelet basis (well conditioned at large n)
+#
+# Orthonormal radial basis about 0: e_0 = 1, and for j = 1..n
+#     g_j = 1_{B_j}/|B_j| - 1_{B_{j-1}}/|B_{j-1}|,   e_j = g_j / |g_j|,
+# where B_j is the ball of radius p^-j. The Fourier transform of g_j is the
+# indicator of the shell |xi| = p^j, so D^a e_j = p^(j a) e_j and the Poisson
+# inverse is diagonal too. Coefficients store differences between scales
+# directly, so a flat core costs no cancellation, unlike shell values.
+# ---------------------------------------------------------------------------
+
+def _norm(x):
+    """2-norm without overflow for vectors with entries near the float limit."""
+    s = np.max(np.abs(x))
+    return 0.0 if s == 0 else s * np.sqrt(np.sum((x / s) ** 2))
+
+
+class WaveletRadialSP:
+    def __init__(self, p, n, a, b, G, conv_a="dft"):
+        self.p, self.n, self.a, self.b, self.G = p, n, a, b, G
+        pf = float(p)
+        j = np.arange(n + 1)
+        m = np.arange(n + 1)
+        self.w = np.where(m < n, pf ** (-m.astype(float)) * (1 - 1 / pf), pf ** (-n))
+        lam = pf ** (a * j.astype(float))
+        lam[0] = {"dft": 0.0, "dirichlet": lambda0(p, a)}[conv_a]
+        self.lam = lam
+        inv = pf ** (-b * j.astype(float))
+        inv[0] = 0.0
+        self.inv = inv
+        # synthesis matrix: f_shell = T @ c
+        T = np.zeros((n + 1, n + 1))
+        T[:, 0] = 1.0
+        for jj in range(1, n + 1):
+            norm = np.sqrt(pf ** jj * (1 - 1 / pf))
+            T[jj:, jj] = (pf ** jj - pf ** (jj - 1)) / norm
+            T[jj - 1, jj] = -pf ** (jj - 1) / norm
+        self.T = T
+        self.TtW = T.T * self.w[None, :]          # analysis: c = TtW @ f_shell
+
+    # transforms
+    def shell(self, c):
+        return self.T @ c
+
+    def coeff(self, f):
+        return self.TtW @ f
+
+    def potential(self, c):
+        """Return phi in shell values and in coefficients."""
+        f = self.shell(c)
+        rho_c = self.coeff(f * f)
+        phi_c = -self.G * self.inv * rho_c
+        return self.shell(phi_c), phi_c, rho_c
+
+    def energies(self, c):
+        phi_s, phi_c, rho_c = self.potential(c)
+        return np.sum(self.lam * c * c), 0.5 * np.sum(phi_c * rho_c)
+
+    def energy(self, c):
+        return sum(self.energies(c))
+
+    def residual(self, c):
+        """|H c - mu c| relative to |Lambda c| + |V c| + |mu c| (safe when mu ~ 0)."""
+        phi_s, _, _ = self.potential(c)
+        Kc = self.lam * c
+        Vc = self.coeff(phi_s * self.shell(c))
+        Hc = Kc + Vc
+        mu = np.dot(c, Hc) / np.dot(c, c)
+        scale = _norm(Kc) + _norm(Vc) + _norm(mu * c)
+        return _norm(Hc - mu * c) / max(scale, 1e-300), mu
+
+    def start(self, level, M, noise=0.0, rng=None):
+        """Uniform on the ball of radius p^-level, plus optional relative noise
+        in every coefficient (so finer scales are not excluded)."""
+        f = np.where(np.arange(self.n + 1) >= level, 1.0, 0.0)
+        c = self.coeff(f)
+        if noise:
+            rng = rng or np.random.default_rng()
+            c = c + noise * np.linalg.norm(c) * rng.standard_normal(self.n + 1) / np.sqrt(self.n + 1)
+        return c * np.sqrt(M / np.dot(c, c))
+
+    def flow(self, c0, M, tol=1e-10, maxit=20000, cfl=0.5):
+        """Normalised gradient flow, kinetic part implicit, potential explicit:
+            c <- (1 + dtau Lambda)^-1 (c - dtau ((phi psi)_c - mu c)), renormalise,
+        with mu the current Rayleigh quotient. Its fixed points satisfy the Euler-Lagrange equation exactly (no dtau bias).
+        dtau adapts to cfl / max|phi|. Returns c, E, residual, iterations."""
+        c = c0 * np.sqrt(M / np.dot(c0, c0))
+        for it in range(1, maxit + 1):
+            phi_s, _, _ = self.potential(c)
+            Vc = self.coeff(phi_s * self.shell(c))
+            mu = (np.dot(c, self.lam * c) + np.dot(c, Vc)) / M
+            # mu is explicit too, so bound dtau by it (a start deep in the
+            # kinetic spectrum has huge mu until the flow brings it down)
+            dtau = cfl / max(np.max(np.abs(phi_s)), abs(mu), 1e-300)
+            c = (c - dtau * (Vc - mu * c)) / (1 + dtau * self.lam)
+            c *= np.sqrt(M / np.dot(c, c))
+            if it % 50 == 0:
+                r, _ = self.residual(c)
+                if r < tol:
+                    break
+        r, _ = self.residual(c)
+        return c, self.energy(c), r, it
+
+
+def _wavelet_evolve(self, c, dt, nsteps, record_every=1):
+    """Real-time Strang split-step for radial states in the wavelet basis.
+
+    Drift is diagonal (exp(-i Lambda dt)); the kick is diagonal in shell values.
+    Returns the final coefficients and rows (t, mass, energy, shell |psi|^2 ...).
+    """
+    c = c.astype(complex)
+    drift = np.exp(-1j * dt * self.lam)
+
+    def phi_of(c):
+        f = self.T @ c
+        rho_c = self.TtW @ np.abs(f) ** 2
+        return self.T @ (-self.G * self.inv * rho_c), f
+
+    def energy(c):
+        f = self.T @ c
+        rho_c = self.TtW @ np.abs(f) ** 2
+        return np.sum(self.lam * np.abs(c) ** 2) + 0.5 * np.sum(-self.G * self.inv * rho_c * rho_c)
+
+    rows = []
+    phi, f = phi_of(c)
+    for s in range(nsteps + 1):
+        if s % record_every == 0:
+            rows.append(np.concatenate([[s * dt, np.sum(np.abs(c) ** 2), energy(c)],
+                                        np.abs(f) ** 2]))
+        if s == nsteps:
+            break
+        f = f * np.exp(-0.5j * dt * phi)
+        c = drift * (self.TtW @ f)
+        phi, f = phi_of(c)
+        f = f * np.exp(-0.5j * dt * phi)
+        c = self.TtW @ f
+    return c, np.array(rows)
+
+
+WaveletRadialSP.evolve = _wavelet_evolve

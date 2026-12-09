@@ -1,0 +1,7 @@
+a=0.3 b=0.3 n=20 dt=0.0001 T=10.0: max |dE/E0| = 4.2e-09; mass inside 2^-12: initial 3.91e-03, late mean 8.35e-03; inside 2^-20 (centre cell): late mean 2.90e-04
+    late-time density cusp: d ln rho / d ln r over 2^-8..2^-18 = -0.406
+a=0.3 b=0.3 n=28 dt=0.0001 T=10.0: max |dE/E0| = 1.2e-08; mass inside 2^-12: initial 3.91e-03, late mean 1.27e-02; inside 2^-28 (centre cell): late mean 2.20e-05
+    late-time density cusp: d ln rho / d ln r over 2^-8..2^-26 = -0.476
+a=0.3 b=0.3 n=36 dt=0.0001 T=10.0: max |dE/E0| = 6.1e-07; mass inside 2^-12: initial 3.91e-03, late mean 9.29e-03; inside 2^-36 (centre cell): late mean 5.13e-06
+    late-time density cusp: d ln rho / d ln r over 2^-8..2^-34 = -0.522
+a=2.0 b=0.5 n=28 dt=2e-06 T=0.2: max |dE/E0| = 1.9e-08; mass inside 2^-12: initial 3.91e-03, late mean 1.40e-03; inside 2^-28 (centre cell): late mean 2.14e-08
