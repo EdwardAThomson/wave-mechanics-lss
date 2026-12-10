@@ -1,0 +1,13 @@
+p=2 n=12 a=1.0 b=1.0 G=30000 rho0=1; Jeans level j_J where p^(j(a+b)) = 2 G rho0: 7.94
+shell |xi|=2^12: predicted oscillates at rate       4089; max |measured - predicted| / max = 1.3e-09
+shell |xi|=2^11: predicted oscillates at rate       2033; max |measured - predicted| / max = 1.3e-09
+shell |xi|=2^10: predicted oscillates at rate      994.3; max |measured - predicted| / max = 1.1e-09
+shell |xi|=2^ 9: predicted oscillates at rate      449.6; max |measured - predicted| / max = 2.9e-08
+shell |xi|=2^ 8: predicted oscillates at rate       74.4; max |measured - predicted| / max = 8.9e-06
+shell |xi|=2^ 7: predicted grows at rate      208.8; max |measured - predicted| / max = 2.4e-07
+shell |xi|=2^ 6: predicted grows at rate      236.4; max |measured - predicted| / max = 1.4e-07
+shell |xi|=2^ 5: predicted grows at rate      242.8; max |measured - predicted| / max = 1.3e-07
+shell |xi|=2^ 4: predicted grows at rate      244.4; max |measured - predicted| / max = 1.3e-07
+shell |xi|=2^ 3: predicted grows at rate      244.8; max |measured - predicted| / max = 1.4e-07
+shell |xi|=2^ 2: predicted grows at rate      244.9; max |measured - predicted| / max = 2.0e-07
+shell |xi|=2^ 1: predicted grows at rate      244.9; max |measured - predicted| / max = 4.9e-07

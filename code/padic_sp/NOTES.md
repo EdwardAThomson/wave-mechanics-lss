@@ -1,8 +1,9 @@
-# p-adic Schrödinger–Poisson: notes (steps 1 to 6)
+# p-adic Schrödinger–Poisson: notes (steps 1 to 6, plus excursion set)
 
 Stage 1 covers the 1D core: the operator, Poisson, ground states and real-time
 evolution (steps 1 to 4). Stage 2 covers the (a, b) stability map, the critical
 line, a real-time collapse run, and the comparison across p (steps 5 and 6).
+Stage 3 tests the excursion-set (halo mass function) picture on the same model.
 Literature: see `LITERATURE.md`.
 
 ## Stage 2 headline results
@@ -52,6 +53,10 @@ Note there is no 1/2 on the kinetic term, so the energy has none either.
     python3 exp5_plot.py                       # figures for the maps
     python3 exp5b_critical_line.py  # threshold coupling on a + b = 1, ~5 min
     python3 exp6_collapse_run.py    # real-time collapse run, ~1 min
+    python3 exp7_excursion_linear.py    # stage 3: linear excursion set, ~1 min
+    python3 exp8_linear_growth.py       # stage 3: linear Jeans growth check
+    python3 exp9_ball_collapse.py       # stage 3: single-ball collapse, a few min
+    python3 exp10_gaussian_ics.py       # stage 3: Gaussian initial conditions, a few min
 
 Outputs (text and figures) go to `output/`.
 
@@ -216,6 +221,67 @@ The hypothesis is drawn on the figure but plays no part in the classification.
   space has no continuous dilations, so there is no virial identity to force
   one. This explanation is argued, not proven.
 
+## Stage 3: excursion set and halo formation
+
+Question: is this model a clean testbed for the excursion-set (Press-Schechter /
+Bond et al.) halo mass function, since in p-adic space a top-hat ball filter is
+exactly a sharp-k filter?
+
+### Headline
+
+1. **The linear excursion set is exact here** (exp7). The ball average of a field
+   equals its sharp-k projection to 2e-15; the ball-average random walk has
+   independent increments (exactly Markovian); and assigning each point to the
+   largest ball whose average crosses delta_c gives a partition into disjoint
+   whole balls (ultrametric, so no cloud-in-cloud overlap ambiguity). The measured
+   collapsed fractions match the exact discrete first-passage calculation
+   (`excursion.first_passage`). The continuous formula erfc(delta_c / sqrt(2 S))
+   overestimates the total collapsed fraction by 33 % (p = 2), 42 % (p = 3) and
+   54 % (p = 5), because the walk only takes p-adic steps and can jump over the
+   barrier between levels.
+2. **Linear growth is exact too** (exp8). For a density shell at |xi| = p^j the
+   linearised SP gives omega^2 = lambda (lambda - 2 G rho0 nu) with
+   lambda = p^(j a), nu = p^(-j b). Measured to 1e-9 (oscillating shells) and 1e-7
+   (growing shells). For a = b, all scales above the Jeans scale grow at the same
+   rate sqrt(2 G rho0), the analogue of CDM above the FDM Jeans scale.
+3. **But the nonlinear dynamics has no collapse threshold** (exp9). A single
+   overdense ball grows as cosh(gamma t), then saturates at
+   delta_max ~ C / sqrt(Lambda_m), Lambda_m = 2 G rho0 p^(-m(a+b)), and swings back.
+   delta_max does not depend on the initial amplitude (1e-4 vs 1e-3 agree to 4
+   digits in almost every cell). C is about 2.0 at the largest ball and rises to
+   2.3 to 2.9 (p = 2) and 2.7 to 3.6 (p = 3) at smaller balls. This looks like a
+   two-mode (Josephson) pendulum: mass can only move between a ball and its
+   parent at a bounded rate, a flux limit. It is the p-adic analogue of the
+   v_max = nu pi N limit in the Euclidean solver. There is no delta_c at which
+   collapse runs away.
+4. **From Gaussian initial conditions, nonlinear objects form only near the Jeans
+   scale** (exp10, p = 2, n = 13, a = b = 1, full grid, no symmetry imposed).
+   Balls above the Jeans scale stay quasi-linear, with late-time overdensities of
+   0.01 to 2, within a factor of 2 of 2 / sqrt(Lambda). At and below the Jeans
+   scale the structure is a flat soliton core with delta of about 10. The result
+   barely changes between initial amplitudes 1e-6 and 1e-4. Energy is conserved
+   to 1e-6.
+
+**Verdict (negative):** the linear excursion-set machinery is exact and elegant
+in p-adic space, but this SP dynamics does not form halos by threshold crossing,
+so the excursion-set mass function does not describe its structure formation.
+Hierarchical merging of the kind CDM shows does not happen: large balls saturate
+rather than collapse.
+
+### Caveats
+
+- The saturation mechanism is argued from the two-mode picture, not derived; C is
+  measured, not predicted.
+- For a = 2, b = 0.5 at G = 1e4 and 1e5, a few cells give delta_max differing by
+  up to 25 % between the two initial amplitudes. Not resolved; the a = b = 1 and
+  p = 3 cells agree to 4 digits.
+- exp9 runs are radial (a level-m invariant subspace), so they are close to a
+  few-mode system by construction. exp10 is a single realisation at n = 13 with a
+  static background: no expansion, so no growing-mode decay of the flux limit
+  with time is tested.
+- Expansion could change the picture (delta_max ~ 1/sqrt(Lambda) and Lambda
+  falls with rho0), but that is a guess, not a test.
+
 ## Assumed, not yet verified
 
 - That the ground states found are global minimisers. Many starts reach the same
@@ -260,4 +326,6 @@ The hypothesis is drawn on the figure but plays no part in the classification.
 
 - Second-variation test of the extra stationary states (metastable or saddle).
 - Converge the cusp slope in n and time; check whether it relates to a and b.
-- The excursion-set / hierarchical-clustering angle (agreed as the follow-on).
+- Expanding background (comoving SP with a(t)): does the flux limit relax so that
+  large balls can collapse late?
+- Derive the saturation constant C from a reduced few-mode model.
