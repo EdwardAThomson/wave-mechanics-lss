@@ -1,0 +1,12 @@
+p=2 n=12 b=0.3: K - Riesz spread over x!=0 = 1.1e-13, constant = -1.30063
+p=2 n=12 b=0.7: K - Riesz spread over x!=0 = 5.3e-15, constant = -2.66315
+p=2 n=12 b=1.0: K - Riesz spread over x!=0 = 4.4e-16, constant = -0.50000
+p=2 n=12 b=1.5: K - Riesz spread over x!=0 = 2.2e-16, constant = +1.20711
+p=3 n=8 b=0.3: K - Riesz spread over x!=0 = 1.1e-13, constant = -1.24254
+p=3 n=8 b=0.7: K - Riesz spread over x!=0 = 4.4e-15, constant = -2.37436
+p=3 n=8 b=1.0: K - Riesz spread over x!=0 = 6.7e-16, constant = -0.33333
+p=3 n=8 b=1.5: K - Riesz spread over x!=0 = 1.1e-16, constant = +0.91068
+p=5 n=5 b=0.3: K - Riesz spread over x!=0 = 1.2e-14, constant = -1.18366
+p=5 n=5 b=0.7: K - Riesz spread over x!=0 = 4.0e-15, constant = -2.08896
+p=5 n=5 b=1.0: K - Riesz spread over x!=0 = 1.3e-15, constant = -0.20000
+p=5 n=5 b=1.5: K - Riesz spread over x!=0 = 1.1e-16, constant = +0.64721

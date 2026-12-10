@@ -1,0 +1,12 @@
+p=2 a=0.2 b=0.8: G_c = 0.423233  ball bound 0.458451  ratio 0.9232  at half the n: collapse at 1.001 G_c False, at 0.999 G_c False
+p=2 a=0.4 b=0.6: G_c = 0.676699  ball bound 0.779756  ratio 0.8678  at half the n: collapse at 1.001 G_c True, at 0.999 G_c False
+p=2 a=0.6 b=0.4: G_c = 0.838278  ball bound 1.015473  ratio 0.8255  at half the n: collapse at 1.001 G_c True, at 0.999 G_c False
+p=2 a=0.8 b=0.2: G_c = 0.945623  ball bound 1.194264  ratio 0.7918  at half the n: collapse at 1.001 G_c True, at 0.999 G_c False
+p=3 a=0.2 b=0.8: G_c = 0.502163  ball bound 0.538649  ratio 0.9323  at half the n: collapse at 1.001 G_c False, at 0.999 G_c False
+p=3 a=0.4 b=0.6: G_c = 0.801255  ball bound 0.905769  ratio 0.8846  at half the n: collapse at 1.001 G_c True, at 0.999 G_c False
+p=3 a=0.6 b=0.4: G_c = 0.990439  ball bound 1.166588  ratio 0.8490  at half the n: collapse at 1.001 G_c True, at 0.999 G_c False
+p=3 a=0.8 b=0.2: G_c = 1.114809  ball bound 1.357396  ratio 0.8213  at half the n: collapse at 1.001 G_c True, at 0.999 G_c False
+p=5 a=0.2 b=0.8: G_c = 0.608990  ball bound 0.643757  ratio 0.9460  at half the n: collapse at 1.001 G_c False, at 0.999 G_c False
+p=5 a=0.4 b=0.6: G_c = 0.965027  ball bound 1.060842  ratio 0.9097  at half the n: collapse at 1.001 G_c True, at 0.999 G_c False
+p=5 a=0.6 b=0.4: G_c = 1.184801  ball bound 1.340622  ratio 0.8838  at half the n: collapse at 1.001 G_c True, at 0.999 G_c False
+p=5 a=0.8 b=0.2: G_c = 1.325056  ball bound 1.532696  ratio 0.8645  at half the n: collapse at 1.001 G_c True, at 0.999 G_c False

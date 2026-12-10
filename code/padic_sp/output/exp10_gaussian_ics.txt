@@ -1,0 +1,29 @@
+p=2 n=13 a=1.0 b=1.0 G=30000; growth rate gamma=244.9; Jeans level 7.94
+A=1e-06: |E - E0| at end = 7.4e-07 (E0 = 0.227); max density at end 8.37, max over run 10.50
+    level  1: Lambda=  1.5e+04  max ball overdensity (late half)   0.013   2/sqrt(Lambda)=  0.016
+    level  2: Lambda= 3.75e+03  max ball overdensity (late half)   0.017   2/sqrt(Lambda)=  0.033
+    level  3: Lambda=      938  max ball overdensity (late half)   0.066   2/sqrt(Lambda)=  0.065
+    level  4: Lambda=      234  max ball overdensity (late half)   0.142   2/sqrt(Lambda)=  0.131
+    level  5: Lambda=     58.6  max ball overdensity (late half)   0.378   2/sqrt(Lambda)=  0.261
+    level  6: Lambda=     14.6  max ball overdensity (late half)   0.896   2/sqrt(Lambda)=  0.523
+    level  7: Lambda=     3.66  max ball overdensity (late half)   1.983   2/sqrt(Lambda)=  1.045
+    level  8: Lambda=    0.916  max ball overdensity (late half)   4.374   2/sqrt(Lambda)=    nan
+    level  9: Lambda=    0.229  max ball overdensity (late half)   9.389   2/sqrt(Lambda)=    nan
+    level 10: Lambda=   0.0572  max ball overdensity (late half)   9.464   2/sqrt(Lambda)=    nan
+    level 11: Lambda=   0.0143  max ball overdensity (late half)   9.483   2/sqrt(Lambda)=    nan
+    level 12: Lambda=  0.00358  max ball overdensity (late half)   9.486   2/sqrt(Lambda)=    nan
+    level 13: Lambda= 0.000894  max ball overdensity (late half)   9.500   2/sqrt(Lambda)=    nan
+A=0.0001: |E - E0| at end = 8.8e-07 (E0 = 23.5); max density at end 9.81, max over run 11.21
+    level  1: Lambda=  1.5e+04  max ball overdensity (late half)   0.022   2/sqrt(Lambda)=  0.016
+    level  2: Lambda= 3.75e+03  max ball overdensity (late half)   0.031   2/sqrt(Lambda)=  0.033
+    level  3: Lambda=      938  max ball overdensity (late half)   0.079   2/sqrt(Lambda)=  0.065
+    level  4: Lambda=      234  max ball overdensity (late half)   0.154   2/sqrt(Lambda)=  0.131
+    level  5: Lambda=     58.6  max ball overdensity (late half)   0.395   2/sqrt(Lambda)=  0.261
+    level  6: Lambda=     14.6  max ball overdensity (late half)   0.921   2/sqrt(Lambda)=  0.523
+    level  7: Lambda=     3.66  max ball overdensity (late half)   2.037   2/sqrt(Lambda)=  1.045
+    level  8: Lambda=    0.916  max ball overdensity (late half)   4.878   2/sqrt(Lambda)=    nan
+    level  9: Lambda=    0.229  max ball overdensity (late half)   9.455   2/sqrt(Lambda)=    nan
+    level 10: Lambda=   0.0572  max ball overdensity (late half)   9.840   2/sqrt(Lambda)=    nan
+    level 11: Lambda=   0.0143  max ball overdensity (late half)   9.906   2/sqrt(Lambda)=    nan
+    level 12: Lambda=  0.00358  max ball overdensity (late half)  10.153   2/sqrt(Lambda)=    nan
+    level 13: Lambda= 0.000894  max ball overdensity (late half)  10.208   2/sqrt(Lambda)=    nan

@@ -1,0 +1,20 @@
+a=2.0 b=0.5 G=1000.0 M=1.0
+
+p=2 n= 8 N=  256: E=-4037.650578  K=1523.9485  W=-5561.5991  mu=-9599.2497  EL resid=3.8e-05  dtau_final=9.8e-08  shell spread rho=1.5e-10 phase=8.5e-14
+p=2 n=10 N= 1024: E=-4037.650578  K=1523.9485  W=-5561.5991  mu=-9599.2497  EL resid=3.8e-05  dtau_final=9.8e-08  shell spread rho=2.7e-12 phase=2.3e-15
+p=2 n=12 N= 4096: E=-4037.650578  K=1523.9485  W=-5561.5991  mu=-9599.2497  EL resid=3.8e-05  dtau_final=9.8e-08  shell spread rho=6.8e-12 phase=2.6e-15
+
+p=3 n= 5 N=  243: E=-2825.043518  K=463.1157  W=-3288.1592  mu=-6113.2027  EL resid=4.2e-05  dtau_final=1.6e-06  shell spread rho=2.4e-10 phase=1.2e-14
+p=3 n= 6 N=  729: E=-2825.043518  K=463.1157  W=-3288.1592  mu=-6113.2027  EL resid=4.2e-05  dtau_final=1.6e-06  shell spread rho=6.5e-10 phase=7.2e-15
+p=3 n= 7 N= 2187: E=-2825.043518  K=463.1157  W=-3288.1592  mu=-6113.2027  EL resid=4.2e-05  dtau_final=1.6e-06  shell spread rho=2.2e-10 phase=1.2e-15
+
+p=5 n= 4 N=  625: E=-2403.049903  K=477.7652  W=-2880.8151  mu=-5283.8651  EL resid=3.8e-05  dtau_final=1.6e-06  shell spread rho=1.4e-10 phase=1.3e-14
+p=5 n= 5 N= 3125: E=-2403.049903  K=477.7652  W=-2880.8151  mu=-5283.8651  EL resid=3.8e-05  dtau_final=1.6e-06  shell spread rho=1.4e-10 phase=8.1e-15
+
+p=2 n=10 seed=101: E=-4037.650578 centre x=14 shell spread rho=2.1e-11
+p=2 n=10 seed=202: E=-4037.650578 centre x=61 shell spread rho=1.9e-10
+p=2 n=10 seed=303: E=-4037.650578 centre x=24 shell spread rho=0.0e+00
+
+p=2 n=12: density exactly flat on the innermost 7 cells/shells (core radius p^-6); tail: local slope per shell [-5.53 -6.11 -6.19 -6.11 -5.73] (prediction -2(1+a) = -6.0)
+p=3 n=7: density exactly flat on the innermost 4 cells/shells (core radius p^-4); tail: local slope per shell [-5.63 -6.18 -6.05] (prediction -2(1+a) = -6.0)
+p=5 n=5: density exactly flat on the innermost 4 cells/shells (core radius p^-2); tail: local slope per shell [-6.1] (prediction -2(1+a) = -6.0)
